@@ -28,6 +28,8 @@ require_once __DIR__ . '/utils/HttpException.php';
 require_once __DIR__ . '/utils/Logger.php';
 require_once __DIR__ . '/data/roles.php';
 require_once __DIR__ . '/middleware/AuthMiddleware.php';
+require_once __DIR__ . '/middleware/RequestLogMiddleware.php';
+require_once __DIR__ . '/middleware/ErrorMiddleware.php';
 
 require_once __DIR__ . '/services/AuthService.php';
 require_once __DIR__ . '/services/UserService.php';
@@ -47,25 +49,20 @@ Flight::register('orderItemService', 'OrderItemService');
 Flight::register('reservationService', 'ReservationService');
 Flight::register('recipeService', 'RecipeService');
 Flight::register('auth_middleware', 'AuthMiddleware');
+Flight::register('request_log_middleware', 'RequestLogMiddleware');
+Flight::register('error_middleware', 'ErrorMiddleware');
 
 Flight::map('error', function (Throwable $e) {
-    $code = $e->getCode();
-    if ($e instanceof HttpException && $code >= 400 && $code < 600) {
-        Flight::halt($code, json_encode(['error' => $e->getMessage()]));
-    }
-
-    Logger::error(
-        Flight::request()->method . ' ' . Flight::request()->url . ' 500 ' .
-        get_class($e) . ': ' . $e->getMessage() . ' (' . basename($e->getFile()) . ':' . $e->getLine() . ')'
-    );
-    Flight::halt(500, json_encode(['error' => 'Internal server error']));
+    Flight::error_middleware()->handle($e);
 });
 
 Flight::map('notFound', function () {
-    Flight::halt(404, json_encode(['error' => 'Route not found']));
+    Flight::error_middleware()->notFound();
 });
 
 Flight::before('start', function () {
+    Flight::request_log_middleware()->start();
+
     $method = Flight::request()->method;
     $path = rtrim(parse_url(Flight::request()->url, PHP_URL_PATH), '/') ?: '/';
 
@@ -76,6 +73,7 @@ Flight::before('start', function () {
 
     foreach ($public[$method] ?? [] as $pattern) {
         if (preg_match($pattern, $path)) {
+            Flight::auth_middleware()->identify();
             return;
         }
     }

@@ -3,6 +3,7 @@ require_once __DIR__ . '/BaseService.php';
 require_once __DIR__ . '/UserService.php';
 require_once __DIR__ . '/../dao/AuthDao.php';
 require_once __DIR__ . '/../data/roles.php';
+require_once __DIR__ . '/../utils/Logger.php';
 
 use Firebase\JWT\JWT;
 
@@ -27,7 +28,9 @@ class AuthService extends BaseService
             throw HttpException::badRequest('Invalid request body');
         }
         $data['role'] = Roles::CUSTOMER;
-        return $this->userService->add($data);
+        $user = $this->userService->add($data);
+        Logger::info('REGISTER user=' . $user['id'] . ' email=' . $user['email'] . ' role=' . $user['role']);
+        return $user;
     }
 
     public function login($data)
@@ -36,8 +39,10 @@ class AuthService extends BaseService
             throw HttpException::badRequest('Email and password are required');
         }
 
-        $user = $this->dao->get_user_by_email(strtolower(trim($data['email'])));
+        $email = strtolower(trim($data['email']));
+        $user = $this->dao->get_user_by_email($email);
         if (!$user || !password_verify($data['password'], $user['password'])) {
+            Logger::error('LOGIN FAILED email=' . $email);
             throw HttpException::unauthorized('Invalid email or password');
         }
 
@@ -55,6 +60,7 @@ class AuthService extends BaseService
         ];
 
         $token = JWT::encode($payload, Config::JWT_SECRET(), 'HS256');
+        Logger::info('LOGIN user=' . $user['id'] . ' email=' . $user['email'] . ' role=' . $user['role']);
 
         return array_merge($user, ['token' => $token]);
     }

@@ -1,24 +1,10 @@
-<div class="container mt-5">
-    <h1 class="mb-4">Our Menu</h1>
-    <div id="menu-items-container" class="row">
-        <!-- Menu items will be loaded here by AJAX -->
+<div class="container">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
+        <h1 class="page-title mb-0">Our menu</h1>
+        <input type="search" id="menu-search" class="form-control" style="max-width: 280px;" placeholder="Search dishes...">
+    </div>
+    <div id="menu-categories" class="d-flex flex-wrap gap-2 mb-4"></div>
+    <div id="menu-items-container" class="row g-4">
+        <div class="col-12 text-center py-5"><div class="spinner-border text-warning"></div></div>
     </div>
 </div>
-
-<script src="../utils/constants.js"></script>
-<script src="../utils/utils.js"></script>
-<script src="../utils/rest-client.js"></script>
-<script src="../services/menu-service.js"></script>
-<script>
-    MenuService.init();
-</script>
-// Filter function for menu categories
-function filterMenu(category) {
-    // This will be enhanced with proper filtering in later milestones
-    console.log('Filter by:', category);
-    // For now, just reinitialize the menu
-    if (typeof initMenuPage === 'function') {
-        initMenuPage();
-    }
-}
-</script>

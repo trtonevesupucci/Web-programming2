@@ -1,98 +1,74 @@
-<div class="container mt-5">
-    <h1 class="mb-4">My Profile</h1>
-    
-    <div class="row">
-        <div class="col-md-6">
-            <div class="card">
-                <div class="card-header">
-                    <h5 class="card-title mb-0">Profile Information</h5>
-                </div>
+<div class="container">
+    <h1 class="page-title mb-4">My profile</h1>
+    <div class="row g-4">
+        <div class="col-lg-5">
+            <div class="card shadow-sm mb-4">
                 <div class="card-body">
-                    <div class="mb-3">
-                        <label class="form-label"><strong>Name</strong></label>
-                        <p id="userName" class="form-control-plaintext">Loading...</p>
-                    </div>
-                    <div class="mb-3">
-                        <label class="form-label"><strong>Email</strong></label>
-                        <p id="userEmail" class="form-control-plaintext">Loading...</p>
-                    </div>
-                    <div class="mb-3">
-                        <label class="form-label"><strong>Phone</strong></label>
-                        <p id="userPhone" class="form-control-plaintext">Loading...</p>
-                    </div>
-                    <div class="mb-3">
-                        <label class="form-label"><strong>Role</strong></label>
-                        <p id="userRole" class="form-control-plaintext"><span class="badge bg-info">Loading...</span></p>
-                    </div>
-                    <div class="mb-3">
-                        <label class="form-label"><strong>Member Since</strong></label>
-                        <p id="userJoined" class="form-control-plaintext">Loading...</p>
-                    </div>
+                    <h5 class="card-title mb-3">Account</h5>
+                    <dl class="row mb-0">
+                        <dt class="col-5">Name</dt>
+                        <dd class="col-7" id="profile-name"></dd>
+                        <dt class="col-5">Email</dt>
+                        <dd class="col-7 text-break" id="profile-email"></dd>
+                        <dt class="col-5">Phone</dt>
+                        <dd class="col-7" id="profile-phone"></dd>
+                        <dt class="col-5">Role</dt>
+                        <dd class="col-7" id="profile-role"></dd>
+                        <dt class="col-5">Member since</dt>
+                        <dd class="col-7 mb-0" id="profile-joined"></dd>
+                    </dl>
+                </div>
+            </div>
+            <div class="row g-3 text-center">
+                <div class="col-4">
+                    <div class="card shadow-sm stat-card h-100"><div class="card-body px-1">
+                        <div class="stat-value" id="profile-orders">0</div><div class="small text-muted">Orders</div>
+                    </div></div>
+                </div>
+                <div class="col-4">
+                    <div class="card shadow-sm stat-card h-100"><div class="card-body px-1">
+                        <div class="stat-value fs-5 pt-2" id="profile-spent">$0.00</div><div class="small text-muted">Spent</div>
+                    </div></div>
+                </div>
+                <div class="col-4">
+                    <div class="card shadow-sm stat-card h-100"><div class="card-body px-1">
+                        <div class="stat-value" id="profile-reservations">0</div><div class="small text-muted">Reservations</div>
+                    </div></div>
                 </div>
             </div>
         </div>
-    </div>
-</div>
-
-<script src="../utils/constants.js"></script>
-<script src="../utils/utils.js"></script>
-<script src="../utils/rest-client.js"></script>
-<script>
-    $(document).ready(function() {
-        const token = localStorage.getItem("user_token");
-        const decodedToken = Utils.parseJwt(token);
-        
-        if (decodedToken && decodedToken.user) {
-            const user = decodedToken.user;
-            $('#userName').text(user.name || 'N/A');
-            $('#userEmail').text(user.email || 'N/A');
-            $('#userPhone').text(user.phone || 'N/A');
-            $('#userRole').html(`<span class="badge ${user.role === 'admin' ? 'bg-danger' : 'bg-info'}">${user.role}</span>`);
-            $('#userJoined').text(user.created_at ? user.created_at.split(' ')[0] : 'N/A');
-        }
-    });
-</script>
-                    </div>
-                    
-                    <button class="btn btn-primary" style="width: 100%;" onclick="alert('Edit profile functionality coming in later milestones!')">Edit Profile</button>
-                </div>
-            </div>
-            
-            <!-- Quick Actions -->
-            <div>
-                <div class="card">
-                    <div class="card-header">
-                        <h3 class="card-title">Quick Actions</h3>
-                    </div>
-                    <div class="card-body">
-                        <a href="#/orders" class="btn btn-outline mb-2" style="width: 100%;">View My Orders</a>
-                        <a href="#/reservations" class="btn btn-outline mb-2" style="width: 100%;">Make a Reservation</a>
-                        <a href="#/menu" class="btn btn-outline mb-2" style="width: 100%;">Browse Menu</a>
-                    </div>
-                </div>
-                
-                <div class="card">
-                    <div class="card-header">
-                        <h3 class="card-title">Account Statistics</h3>
-                    </div>
-                    <div class="card-body">
-                        <div class="d-flex justify-between mb-3">
-                            <span>Total Orders:</span>
-                            <strong>15</strong>
+        <div class="col-lg-7">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <h5 class="card-title mb-3">Edit profile</h5>
+                    <form id="profile-form" novalidate>
+                        <div class="mb-3">
+                            <label class="form-label" for="profile-input-name">Name</label>
+                            <input type="text" class="form-control" id="profile-input-name" name="name">
                         </div>
-                        <div class="d-flex justify-between mb-3">
-                            <span>Total Spent:</span>
-                            <strong>$245.50</strong>
+                        <div class="row g-3 mb-3">
+                            <div class="col-sm-7">
+                                <label class="form-label" for="profile-input-email">Email</label>
+                                <input type="email" class="form-control" id="profile-input-email" name="email">
+                            </div>
+                            <div class="col-sm-5">
+                                <label class="form-label" for="profile-input-phone">Phone</label>
+                                <input type="tel" class="form-control" id="profile-input-phone" name="phone">
+                            </div>
                         </div>
-                        <div class="d-flex justify-between mb-3">
-                            <span>Reservations:</span>
-                            <strong>8</strong>
+                        <div class="row g-3 mb-1">
+                            <div class="col-sm-6">
+                                <label class="form-label" for="profile-password">New password</label>
+                                <input type="password" class="form-control" id="profile-password" name="password" autocomplete="new-password">
+                            </div>
+                            <div class="col-sm-6">
+                                <label class="form-label" for="profile-confirm">Confirm new password</label>
+                                <input type="password" class="form-control" id="profile-confirm" name="confirm_password" autocomplete="new-password">
+                            </div>
                         </div>
-                        <div class="d-flex justify-between">
-                            <span>Member Since:</span>
-                            <strong>Jan 2025</strong>
-                        </div>
-                    </div>
+                        <div class="form-text mb-3">Leave the password fields empty to keep your current password.</div>
+                        <button type="submit" class="btn btn-primary">Save changes</button>
+                    </form>
                 </div>
             </div>
         </div>

@@ -10,7 +10,27 @@ class OrderDao extends BaseDao
 
     public function getOrdersByUser($user_id)
     {
-        return $this->query('SELECT * FROM orders WHERE user_id = :user_id ORDER BY order_date DESC', ['user_id' => $user_id]);
+        return $this->query(
+            'SELECT o.*, (SELECT COALESCE(SUM(oi.quantity), 0) FROM order_items oi WHERE oi.order_id = o.id) AS item_count
+             FROM orders o
+             WHERE o.user_id = :user_id
+             ORDER BY o.order_date DESC, o.id DESC',
+            ['user_id' => $user_id]
+        );
+    }
+
+    public function getAllWithUser($status = null)
+    {
+        $query = 'SELECT o.*, u.name AS user_name, u.email AS user_email,
+                         (SELECT COALESCE(SUM(oi.quantity), 0) FROM order_items oi WHERE oi.order_id = o.id) AS item_count
+                  FROM orders o
+                  JOIN users u ON o.user_id = u.id';
+        $params = [];
+        if ($status !== null) {
+            $query .= ' WHERE o.status = :status';
+            $params['status'] = $status;
+        }
+        return $this->query($query . ' ORDER BY o.order_date DESC, o.id DESC', $params);
     }
 
     public function getOrdersByStatus($status)

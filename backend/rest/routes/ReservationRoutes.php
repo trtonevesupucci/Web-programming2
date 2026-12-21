@@ -7,13 +7,10 @@ Flight::route('GET /reservations', function () {
         return;
     }
     $query = Flight::request()->query;
-    if (!empty($query['date'])) {
-        Flight::json(Flight::reservationService()->getReservationsByDate($query['date']));
-    } elseif (!empty($query['status'])) {
-        Flight::json(Flight::reservationService()->getReservationsByStatus($query['status']));
-    } else {
-        Flight::json(Flight::reservationService()->getAll());
-    }
+    Flight::json(Flight::reservationService()->getAllWithUser(
+        !empty($query['date']) ? $query['date'] : null,
+        !empty($query['status']) ? $query['status'] : null
+    ));
 });
 
 Flight::route('GET /reservations/upcoming', function () {

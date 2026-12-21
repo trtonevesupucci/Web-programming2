@@ -27,6 +27,17 @@ class ReservationService extends BaseService
         return $this->dao->getReservationsByUser($user_id);
     }
 
+    public function getAllWithUser($date = null, $status = null)
+    {
+        if ($date !== null) {
+            $this->parseDate($date);
+        }
+        if ($status !== null) {
+            $this->validateStatus($status);
+        }
+        return $this->dao->getAllWithUser($date, $status);
+    }
+
     public function getReservationsByDate($date)
     {
         $this->parseDate($date);

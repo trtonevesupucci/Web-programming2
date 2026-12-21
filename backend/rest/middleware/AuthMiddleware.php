@@ -11,19 +11,33 @@ class AuthMiddleware
             throw HttpException::unauthorized('Missing authentication token');
         }
 
+        $user = $this->decodeUser($token);
+        if (!$user) {
+            throw HttpException::unauthorized('Invalid or expired token');
+        }
+
+        Flight::set('user', $user);
+        Flight::set('jwt_token', $token);
+        return true;
+    }
+
+    public function identify()
+    {
+        $token = $this->extractToken();
+        $user = $token ? $this->decodeUser($token) : null;
+        if ($user) {
+            Flight::set('user', $user);
+        }
+    }
+
+    private function decodeUser($token)
+    {
         try {
             $decoded = JWT::decode($token, new Key(Config::JWT_SECRET(), 'HS256'));
         } catch (\Exception $e) {
-            throw HttpException::unauthorized('Invalid or expired token');
+            return null;
         }
-
-        if (!isset($decoded->user)) {
-            throw HttpException::unauthorized('Invalid or expired token');
-        }
-
-        Flight::set('user', $decoded->user);
-        Flight::set('jwt_token', $token);
-        return true;
+        return isset($decoded->user) ? $decoded->user : null;
     }
 
     public function authorizeRole($requiredRole)

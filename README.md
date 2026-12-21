@@ -30,8 +30,9 @@ A responsive single-page web application for a restaurant. Customers browse the 
 | customer | john@example.com | password123 |
 | customer | jane@example.com | password123 |
 
-- **admin** manages all entities.
-- **customer** browses the menu and categories, places and cancels own pending orders, manages own reservations and own profile.
+- **admin** manages all entities: users, categories, menu items, orders, order items and reservations. Admins can also place orders and reservations for a customer.
+- **customer** browses the menu and categories, places orders, changes the items of own pending orders, cancels own pending orders, manages own reservations and own profile.
+- **guest** (not logged in) sees the home page, the menu and the recipe inspiration, and can register or log in.
 
 ## Backend Architecture
 
@@ -68,7 +69,7 @@ All responses are JSON with status codes `200`, `201`, `400`, `401`, `403`, `404
 
 ## External API
 
-The backend integrates [TheMealDB](https://www.themealdb.com/api.php) to provide recipe inspiration. In the UI it is shown as a "Chef's inspiration" section on the home page (connected in Milestone 4).
+The backend integrates [TheMealDB](https://www.themealdb.com/api.php) to provide recipe inspiration. In the UI it is shown as the "Chef's inspiration" section on the home page: a random recipe with photo, ingredients, instructions and a YouTube link, a button for another idea and a recipe search. It is available to guests and logged in users.
 
 | Endpoint | Description |
 |---|---|
@@ -77,6 +78,46 @@ The backend integrates [TheMealDB](https://www.themealdb.com/api.php) to provide
 | `GET /external/recipes/{id}` | recipe details |
 
 The API key, base URL and timeout are stored in `config.php`. Requests time out after 5 seconds. Failures are written to `backend/logs/error.log` and the endpoint returns `503` with a user friendly message while the rest of the application keeps working.
+
+## Authentication, Middleware and Logging
+
+- Users register and log in through `/auth/register` and `/auth/login`. Passwords are hashed with bcrypt. Login returns a JWT that is valid for 24 hours.
+- The frontend stores the token in `localStorage` and sends it as `Authorization: Bearer <token>` with every request.
+- Middleware in `backend/rest/middleware`, registered in FlightPHP in `index.php`:
+  - `AuthMiddleware`: `authenticate()` verifies the JWT on every protected route and returns `401` if it is missing, invalid or expired. `authorizeRole()` and `authorizeOwnerOrAdmin()` are the reusable role checks that return `403`.
+  - `RequestLogMiddleware`: writes every request to the info log when the response is finished.
+  - `ErrorMiddleware`: catches all exceptions, writes unexpected ones to the error log and returns a JSON message without stack traces, SQL or file paths.
+- Logs are written to `backend/logs` (not committed):
+  - `info.log`: every request (time, method, route, status, user, role, duration), successful logins and registrations, external API calls.
+  - `error.log`: unhandled exceptions and database errors, failed logins, rejected `401`/`403` requests, external API failures.
+
+Example lines:
+
+```
+[2026-12-21 00:59:51] INFO POST /users 201 user=1 role=admin 69ms
+[2026-12-21 00:57:43] INFO LOGIN user=2 email=john@example.com role=customer
+[2026-12-21 00:58:21] ERROR GET /users 403 user=2 role=customer Access denied: insufficient privileges
+[2026-12-21 00:49:28] ERROR GET /categories 500 user=guest role=guest PDOException: SQLSTATE[HY000] [1049] Unknown database 'no_such_db' (BaseDao.php:12)
+```
+
+## Frontend
+
+The frontend is a single page application built with jQuery SPApp, Bootstrap 5, DataTables, jQuery Validation and Toastr. All data comes from the REST API through AJAX.
+
+- `frontend/index.html` defines one section per view. `assets/js/app.js` registers the views, checks which role may open which view and builds the navigation for guests, customers and admins.
+- `frontend/utils/rest-client.js` adds the token to every request. On `401` the session is cleared and the user is sent to the login page, on `403` a permission message is shown.
+- `frontend/services` contains one service per entity. Only these files call the REST API.
+
+| View | Who | What |
+|---|---|---|
+| Home | everyone | landing page or personal dashboard, popular dishes, recipe inspiration |
+| Menu | everyone | menu with category filter and search, add to cart |
+| Cart | logged in | checkout of the cart, admin chooses the customer |
+| My orders | customer | own orders, details, change items of a pending order, cancel |
+| Reservations | customer | book a table, edit and cancel own reservations |
+| Profile | logged in | account data, statistics, edit profile and password |
+| Admin dashboard | admin | statistics, latest orders, upcoming reservations, most ordered dishes |
+| Users, Categories, Menu items, Orders, Reservations | admin | full CRUD for every entity, order items are managed in the order details |
 
 ## API Documentation
 

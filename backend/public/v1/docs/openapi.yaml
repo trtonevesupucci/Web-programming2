@@ -499,6 +499,7 @@ paths:
     get:
       tags: [orders]
       summary: List orders (admin sees all, customer sees own)
+      description: Admins receive every order with the customer name and email. Customers receive only their own orders. Every order includes item_count, the total quantity of its items.
       parameters:
         - name: status
           in: query
@@ -514,7 +515,7 @@ paths:
               schema:
                 type: array
                 items:
-                  $ref: '#/components/schemas/Order'
+                  $ref: '#/components/schemas/OrderListItem'
         '400':
           $ref: '#/components/responses/BadRequest'
         '401':
@@ -552,13 +553,13 @@ paths:
             minimum: 1
       responses:
         '200':
-          description: List of orders
+          description: List of orders with item_count
           content:
             application/json:
               schema:
                 type: array
                 items:
-                  $ref: '#/components/schemas/Order'
+                  $ref: '#/components/schemas/OrderListItem'
         '400':
           $ref: '#/components/responses/BadRequest'
         '401':
@@ -853,6 +854,7 @@ paths:
     get:
       tags: [reservations]
       summary: List reservations (admin sees all, customer sees own)
+      description: Admins receive every reservation with the customer name and email and can combine the date and status filters. Customers receive only their own reservations.
       parameters:
         - name: date
           in: query
@@ -875,7 +877,7 @@ paths:
               schema:
                 type: array
                 items:
-                  $ref: '#/components/schemas/Reservation'
+                  $ref: '#/components/schemas/ReservationListItem'
         '400':
           $ref: '#/components/responses/BadRequest'
         '401':
@@ -1380,6 +1382,20 @@ components:
           type: string
         updated_at:
           type: string
+    OrderListItem:
+      allOf:
+        - $ref: '#/components/schemas/Order'
+        - type: object
+          properties:
+            item_count:
+              type: integer
+              description: Total quantity of all items in the order
+            user_name:
+              type: string
+              description: Only in the admin list
+            user_email:
+              type: string
+              description: Only in the admin list
     OrderDetails:
       allOf:
         - $ref: '#/components/schemas/Order'
@@ -1481,6 +1497,17 @@ components:
           type: string
         updated_at:
           type: string
+    ReservationListItem:
+      allOf:
+        - $ref: '#/components/schemas/Reservation'
+        - type: object
+          properties:
+            user_name:
+              type: string
+              description: Only in the admin list
+            user_email:
+              type: string
+              description: Only in the admin list
     Recipe:
       type: object
       properties:

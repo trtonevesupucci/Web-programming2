@@ -1,0 +1,45 @@
+<div class="container">
+    <h1 class="page-title mb-4">Your cart</h1>
+    <div class="row g-4">
+        <div class="col-lg-8">
+            <div class="card shadow-sm">
+                <div class="card-body table-responsive">
+                    <table class="table align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th>Dish</th>
+                                <th>Price</th>
+                                <th>Quantity</th>
+                                <th>Subtotal</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody id="cart-items"></tbody>
+                    </table>
+                </div>
+            </div>
+            <a href="#menu" class="btn btn-link px-0 mt-2">&larr; Continue browsing the menu</a>
+        </div>
+        <div class="col-lg-4">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <h5 class="card-title">Order summary</h5>
+                    <div class="mb-3 d-none" id="cart-customer-group">
+                        <label class="form-label" for="cart-customer">Order for customer</label>
+                        <select class="form-select" id="cart-customer"></select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label" for="cart-instructions">Special instructions</label>
+                        <textarea class="form-control" id="cart-instructions" rows="3" maxlength="500" placeholder="Allergies, delivery notes..."></textarea>
+                    </div>
+                    <div class="d-flex justify-content-between fs-5 mb-3">
+                        <span>Total</span>
+                        <strong class="price" id="cart-total">$0.00</strong>
+                    </div>
+                    <p class="small text-muted">The final price is calculated by the restaurant from the current menu prices.</p>
+                    <button class="btn btn-primary w-100" id="cart-checkout" onclick="CartService.checkout()">Place order</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

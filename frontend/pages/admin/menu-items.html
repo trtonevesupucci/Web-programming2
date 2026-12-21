@@ -1,0 +1,58 @@
+<div class="container">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+        <h1 class="page-title mb-0">Menu items</h1>
+        <button class="btn btn-primary" onclick="MenuItemService.openModal()">+ Add menu item</button>
+    </div>
+
+    <div class="card shadow-sm">
+        <div class="card-body table-responsive">
+            <table id="menu-items-table" class="table table-striped align-middle w-100"></table>
+        </div>
+    </div>
+
+    <div class="modal fade" id="menu-item-modal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <form id="menu-item-form" novalidate>
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="menu-item-modal-title">Menu item</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body">
+                        <input type="hidden" name="id">
+                        <div class="mb-3">
+                            <label class="form-label" for="menu-item-name">Name</label>
+                            <input type="text" class="form-control" id="menu-item-name" name="name">
+                        </div>
+                        <div class="row g-3 mb-3">
+                            <div class="col-sm-7">
+                                <label class="form-label" for="menu-item-category">Category</label>
+                                <select class="form-select" id="menu-item-category" name="category_id"></select>
+                            </div>
+                            <div class="col-sm-5">
+                                <label class="form-label" for="menu-item-price">Price</label>
+                                <input type="number" step="0.01" min="0.01" class="form-control" id="menu-item-price" name="price">
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label" for="menu-item-description">Description</label>
+                            <textarea class="form-control" id="menu-item-description" name="description" rows="3"></textarea>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label" for="menu-item-image">Image URL <span class="text-muted">(optional)</span></label>
+                            <input type="url" class="form-control" id="menu-item-image" name="image_url" placeholder="https://...">
+                        </div>
+                        <div class="form-check form-switch">
+                            <input class="form-check-input" type="checkbox" role="switch" id="menu-item-available">
+                            <label class="form-check-label" for="menu-item-available">Available for ordering</label>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Close</button>
+                        <button type="submit" class="btn btn-primary">Save</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
