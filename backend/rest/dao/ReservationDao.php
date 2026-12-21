@@ -13,6 +13,24 @@ class ReservationDao extends BaseDao
         return $this->query('SELECT * FROM reservations WHERE user_id = :user_id ORDER BY reservation_date DESC, reservation_time DESC', ['user_id' => $user_id]);
     }
 
+    public function getAllWithUser($date = null, $status = null)
+    {
+        $query = 'SELECT r.*, u.name AS user_name, u.email AS user_email
+                  FROM reservations r
+                  JOIN users u ON r.user_id = u.id
+                  WHERE 1 = 1';
+        $params = [];
+        if ($date !== null) {
+            $query .= ' AND r.reservation_date = :date';
+            $params['date'] = $date;
+        }
+        if ($status !== null) {
+            $query .= ' AND r.status = :status';
+            $params['status'] = $status;
+        }
+        return $this->query($query . ' ORDER BY r.reservation_date DESC, r.reservation_time DESC', $params);
+    }
+
     public function getReservationsByDate($date)
     {
         return $this->query('SELECT * FROM reservations WHERE reservation_date = :date ORDER BY reservation_time', ['date' => $date]);

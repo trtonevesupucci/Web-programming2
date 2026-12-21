@@ -7,7 +7,7 @@ Flight::route('GET /orders', function () {
         Flight::json(Flight::orderService()->getOrdersByUser($auth->getUserId()));
         return;
     }
-    Flight::json($status ? Flight::orderService()->getOrdersByStatus($status) : Flight::orderService()->getAll());
+    Flight::json(Flight::orderService()->getAllWithUser($status ?: null));
 });
 
 Flight::route('GET /orders/user/@user_id', function ($user_id) {

@@ -17,9 +17,10 @@ Restaurant single-page web application. Customers browse the menu, place orders 
 
 ```
 frontend/
-  assets/        css, js libraries, images
-  pages/         SPA views
-  services/      frontend services that call the REST API
+  index.html     SPA shell, one section per view, shared modals
+  assets/        css, app.js (view registration, role guard, navigation), libraries
+  pages/         SPA views, pages/admin for admin views
+  services/      one frontend service per entity, the only files that call the REST API
   utils/         constants, rest client, helpers
 backend/
   logs/          info.log, error.log (ignored by git)
@@ -30,7 +31,7 @@ backend/
     dao/         one DAO per table, extends BaseDao
     services/    one service per entity, extends BaseService
     routes/      one route file per entity
-    middleware/  AuthMiddleware
+    middleware/  AuthMiddleware, RequestLogMiddleware, ErrorMiddleware
     utils/       Logger, HttpException
     data/        Roles
 ```
@@ -48,6 +49,10 @@ backend/
 - Secrets and API keys are read only from `Config`.
 - Every new or changed endpoint must be documented in `openapi.yaml`.
 - Frontend views do not call AJAX directly. Only files in `frontend/services` use `RestClient`.
+- Views contain only HTML. No inline `<script>` blocks in `frontend/pages`; view logic is started from `app.js` with `app.route({ view, onReady })`.
+- Every view is listed in `App.access` in `app.js` with `all`, `guest`, `user` or `admin`. The backend still checks every role; the frontend check only hides what the user cannot use.
+- Values from the API are inserted into HTML only through `Utils.escape`.
+- Every request is logged by `RequestLogMiddleware`. Logins, registrations and external API calls go to the info log; failed logins, 401/403 rejections, unexpected exceptions and external API failures go to the error log.
 
 ## Naming Conventions
 

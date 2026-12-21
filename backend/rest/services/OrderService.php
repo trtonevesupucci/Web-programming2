@@ -30,6 +30,14 @@ class OrderService extends BaseService
         return $this->dao->getOrdersByUser($user_id);
     }
 
+    public function getAllWithUser($status = null)
+    {
+        if ($status !== null) {
+            $this->validateStatus($status);
+        }
+        return $this->dao->getAllWithUser($status);
+    }
+
     public function getOrdersByStatus($status)
     {
         $this->validateStatus($status);

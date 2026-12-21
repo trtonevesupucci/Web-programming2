@@ -1,6 +1,11 @@
 let Constants = {
-  PROJECT_BASE_URL: "http://localhost/RijadTrtic/Web-Programming/backend/rest/index.php/",
-  CUSTOMER_ROLE: "customer",
+  PROJECT_BASE_URL: "../backend/rest/index.php/",
   ADMIN_ROLE: "admin",
-  STAFF_ROLE: "staff"
-}
+  CUSTOMER_ROLE: "customer",
+  ORDER_STATUSES: ["pending", "confirmed", "preparing", "ready", "delivered", "cancelled"],
+  FINAL_ORDER_STATUSES: ["delivered", "cancelled"],
+  RESERVATION_STATUSES: ["pending", "confirmed", "completed", "cancelled"],
+  FINAL_RESERVATION_STATUSES: ["completed", "cancelled"],
+  OPENING_HOUR: 10,
+  CLOSING_HOUR: 22
+};

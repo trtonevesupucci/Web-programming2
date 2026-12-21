@@ -1,85 +1,79 @@
 <div class="container">
-    <!-- Hero Section -->
-    <div class="hero">
-        <h1>Welcome to Burch Kantina</h1>
-        <p>Experience the finest culinary delights crafted with passion</p>
-        <div class="d-flex justify-center gap-2">
-            <a href="#/menu" class="btn btn-primary">View Menu</a>
-            <a href="#/reservations" class="btn btn-outline">Book a Table</a>
+    <div id="home-guest" class="hero mb-5">
+        <h1 class="fw-bold">Welcome to Burch Kantina</h1>
+        <p class="lead mb-4">Fresh dishes, cooked with passion. Order online or book your table.</p>
+        <div class="d-flex flex-wrap justify-content-center gap-2">
+            <a href="#menu" class="btn btn-light btn-lg">View menu</a>
+            <a href="#register" class="btn btn-outline-light btn-lg">Create an account</a>
         </div>
     </div>
 
-    <!-- Features Section -->
-    <section class="section">
-        <h2 class="section-title">Why Choose Us?</h2>
-        <div class="grid grid-3">
-            <div class="card text-center">
-                <div style="font-size: 3rem; margin-bottom: 1rem;">👨‍🍳</div>
-                <h3>Expert Chefs</h3>
-                <p>Our talented chefs bring years of culinary expertise to every dish</p>
+    <div id="home-user" class="d-none mb-5">
+        <div class="hero text-start mb-4 py-4 px-4">
+            <h1 class="fw-bold mb-1">Welcome back, <span id="home-user-name"></span>!</h1>
+            <p class="mb-0">Here is what is happening with your orders and tables.</p>
+        </div>
+        <div class="row g-3 mb-3">
+            <div class="col-sm-4">
+                <div class="card shadow-sm stat-card h-100"><div class="card-body d-flex align-items-center gap-3">
+                    <span class="stat-icon">🧾</span>
+                    <div><div class="stat-value" id="home-orders-total">0</div><div class="text-muted small">Orders placed</div></div>
+                </div></div>
             </div>
-            <div class="card text-center">
-                <div style="font-size: 3rem; margin-bottom: 1rem;">🌿</div>
-                <h3>Fresh Ingredients</h3>
-                <p>We source only the freshest, locally-sourced ingredients daily</p>
+            <div class="col-sm-4">
+                <div class="card shadow-sm stat-card h-100"><div class="card-body d-flex align-items-center gap-3">
+                    <span class="stat-icon">🔥</span>
+                    <div><div class="stat-value" id="home-orders-active">0</div><div class="text-muted small">Orders in progress</div></div>
+                </div></div>
             </div>
-            <div class="card text-center">
-                <div style="font-size: 3rem; margin-bottom: 1rem;">⭐</div>
-                <h3>Premium Quality</h3>
-                <p>Every meal is prepared to perfection with attention to detail</p>
+            <div class="col-sm-4">
+                <div class="card shadow-sm stat-card h-100"><div class="card-body d-flex align-items-center gap-3">
+                    <span class="stat-icon">📅</span>
+                    <div><div class="stat-value" id="home-reservations-upcoming">0</div><div class="text-muted small">Upcoming reservations</div></div>
+                </div></div>
             </div>
+        </div>
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <p class="mb-2" id="home-latest-order"></p>
+                <p class="mb-3" id="home-next-reservation"></p>
+                <div class="d-flex flex-wrap gap-2">
+                    <a href="#menu" class="btn btn-primary btn-sm">Order food</a>
+                    <a href="#reservations" class="btn btn-outline-primary btn-sm">Book a table</a>
+                    <a href="#orders" class="btn btn-outline-secondary btn-sm">My orders</a>
+                    <a href="#admin-dashboard" class="btn btn-outline-danger btn-sm d-none" id="home-admin-link">Admin dashboard</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <section class="mb-5">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h2 class="h3 mb-0">Popular dishes</h2>
+            <a href="#menu" class="btn btn-link">Full menu &rarr;</a>
+        </div>
+        <div class="row g-4" id="home-featured">
+            <div class="col-12 text-center py-4"><div class="spinner-border text-warning"></div></div>
         </div>
     </section>
 
-    <!-- Popular Dishes -->
-    <section class="section">
-        <h2 class="section-title">Popular Dishes</h2>
-        <div class="grid grid-3">
-            <div class="menu-item">
-                <div class="menu-item-image">🍕</div>
-                <div class="menu-item-content">
-                    <h3 class="menu-item-title">Margherita Pizza</h3>
-                    <p class="menu-item-description">Classic Italian pizza with fresh mozzarella</p>
-                    <div class="menu-item-footer">
-                        <span class="menu-item-price">$12.99</span>
-                        <a href="#/menu" class="btn btn-primary">Order Now</a>
+    <section class="mb-4">
+        <div class="card shadow-sm">
+            <div class="card-body p-4">
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                    <div>
+                        <h2 class="h3 mb-0">👨‍🍳 Chef's inspiration</h2>
+                        <p class="text-muted small mb-0">Recipe ideas from around the world, powered by TheMealDB.</p>
                     </div>
+                    <button class="btn btn-outline-primary btn-sm" onclick="RecipeService.loadRandom()">Another idea</button>
                 </div>
+                <div id="recipe-card" class="mb-4"></div>
+                <form id="recipe-search-form" class="d-flex gap-2 mb-3" style="max-width: 420px;">
+                    <input type="search" id="recipe-search" class="form-control" placeholder="Search recipes, e.g. pasta" maxlength="50">
+                    <button type="submit" class="btn btn-primary">Search</button>
+                </form>
+                <div id="recipe-results"></div>
             </div>
-            <div class="menu-item">
-                <div class="menu-item-image">🥗</div>
-                <div class="menu-item-content">
-                    <h3 class="menu-item-title">Caesar Salad</h3>
-                    <p class="menu-item-description">Crispy romaine with parmesan and croutons</p>
-                    <div class="menu-item-footer">
-                        <span class="menu-item-price">$8.99</span>
-                        <a href="#/menu" class="btn btn-primary">Order Now</a>
-                    </div>
-                </div>
-            </div>
-            <div class="menu-item">
-                <div class="menu-item-image">🍰</div>
-                <div class="menu-item-content">
-                    <h3 class="menu-item-title">Tiramisu</h3>
-                    <p class="menu-item-description">Traditional Italian coffee-flavored dessert</p>
-                    <div class="menu-item-footer">
-                        <span class="menu-item-price">$6.99</span>
-                        <a href="#/menu" class="btn btn-primary">Order Now</a>
-                    </div>
-                </div>
-            </div>
-        </div>
-        <div class="text-center mt-4">
-            <a href="#/menu" class="btn btn-secondary">View Full Menu</a>
-        </div>
-    </section>
-
-    <!-- Call to Action -->
-    <section class="section">
-        <div class="card" style="background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%); color: white; text-align: center; padding: 3rem;">
-            <h2>Ready to Experience Fine Dining?</h2>
-            <p style="font-size: 1.2rem; margin-bottom: 2rem;">Reserve your table today and enjoy an unforgettable meal</p>
-            <a href="#/reservations" class="btn btn-secondary" style="background-color: white; color: var(--text-dark);">Make a Reservation</a>
         </div>
     </section>
 </div>
